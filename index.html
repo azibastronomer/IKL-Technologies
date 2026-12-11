@@ -600,6 +600,61 @@
         grid-template-columns: 1fr;
       }
     }
+
+
+    /* <-- IKL Phone --> */
+
+.hub-card[data-category="systems"] {
+    /* Systems category styling */
+}
+
+/* IKL Phone badge */
+.hub-card h3 span {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 3px 7px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #ff5555;
+    background: rgba(255, 40, 40, 0.12);
+    border: 1px solid rgba(255, 60, 60, 0.3);
+    border-radius: 4px;
+}
+
+/* IKL Phone tags */
+.hub-card .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.hub-card .tag {
+    padding: 5px 9px;
+    font-size: 11px;
+    border-radius: 4px;
+}
+
+/* IKL Phone actions */
+.hub-card .card-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.hub-card .dl-btn.outline {
+    display: inline-block;
+    padding: 9px 14px;
+    text-decoration: none;
+    border: 1px solid currentColor;
+    border-radius: 5px;
+    transition: 0.2s ease;
+}
+
+.hub-card .dl-btn.outline:hover {
+    background: rgba(255, 40, 40, 0.12);
+}
   </style>
 
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
@@ -783,7 +838,7 @@
         </div>
 
 
-        <!-- ATMOS -->
+        <!-- IKL Phone-->
         <div class="hub-card" data-category="systems">
           <div>
             <h3>IKL Phone <span>IN DEV</span></h3>
@@ -791,7 +846,7 @@
               Dialer app for IKLUI
             </p>
             <div class="tags">
-              <span class="tag">Diialer</span>
+              <span class="tag">Dialer</span>
               <span class="tag">IKLUI App</span>
             </div>
           </div>
@@ -1057,6 +1112,29 @@
         console.log(error);
       });
     });
+
+// <-- IKL Phone -->
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const iklPhoneCard = document.querySelector(
+        '.hub-card[data-category="systems"]'
+    );
+
+    if (!iklPhoneCard) return;
+
+    const projectButton = iklPhoneCard.querySelector(
+        '.card-actions a[href="#contact"]'
+    );
+
+    if (projectButton) {
+        projectButton.addEventListener("click", () => {
+            console.log("IKL Phone™ — Project Notes");
+        });
+    }
+
+});
+    
   </script>
 
 </body>
