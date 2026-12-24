@@ -742,7 +742,7 @@
         <!-- IKL-MP1987 -->
         <div class="hub-card" data-category="audio">
           <div>
-            <h3>IKL-MP1987 <span>v1.0.9</span></h3>
+            <h3>IKL-MP1987 <span id="mp1987VersionBadge">v1.0.9</span></h3>
             <p>
               Custom cross-device audio player featuring a custom boot sequence, clean lock-screen/library flow, and Cloudflare sync.
             </p>
@@ -753,8 +753,7 @@
             </div>
           </div>
           <div class="card-actions">
-            <!-- Replace YOUR_USER/YOUR_REPO with your real GitHub Release asset URL -->
-            <a class="dl-btn" href="https://github.com/azibastronomer/IKL-MP1987/releases/download/v1.0.9/IKL-MP1987.apk" download>
+            <a class="dl-btn" id="mp1987ApkBtn" href="https://github.com/azibastronomer/IKL-MP1987/releases/latest/download/IKL-MP1987.apk" download>
               DOWNLOAD .APK
             </a>
             <a class="dl-btn" href="https://github.com/azibastronomer/IKL-Technologies/releases/download/IKL-MP1987.exe/IKL-MP1987.exe" download>
@@ -1097,7 +1096,52 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 });
-    
+
+/* ===================== */
+/* AUTO-SYNC IKL-MP1987 LATEST RELEASE */
+/* ===================== */
+(async function syncLatestMP1987() {
+  const badge = document.getElementById("mp1987VersionBadge");
+  const apkBtn = document.getElementById("mp1987ApkBtn");
+  if (!badge && !apkBtn) return;
+
+  const formatVer = (v) => {
+    const clean = String(v || "").trim();
+    if (!clean) return "";
+    return clean.startsWith("v") || clean.startsWith("V") ? "v" + clean.slice(1) : "v" + clean;
+  };
+
+  try {
+    const res = await fetch("https://ikl-mp1987-stripe.abidfiaz72.workers.dev/version.json?t=" + Date.now(), {
+      cache: "no-store"
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const ver = formatVer(data.version || data.latestVersion || data.tag);
+      const url = data.apkUrl || data.downloadUrl || data.url;
+      if (badge && ver) badge.textContent = ver;
+      if (apkBtn && url) apkBtn.href = url;
+      if (ver) return;
+    }
+  } catch (_) {}
+
+  try {
+    const res = await fetch("https://api.github.com/repos/azibastronomer/IKL-MP1987/releases/latest?t=" + Date.now(), {
+      cache: "no-store"
+    });
+    if (!res.ok) return;
+    const rel = await res.json();
+    const ver = formatVer(rel.tag_name);
+    if (badge && ver) badge.textContent = ver;
+    const apkAsset = Array.isArray(rel.assets)
+      ? rel.assets.find((a) => typeof a.name === "string" && a.name.toLowerCase().endsWith(".apk"))
+      : null;
+    if (apkBtn && apkAsset && apkAsset.browser_download_url) {
+      apkBtn.href = apkAsset.browser_download_url;
+    }
+  } catch (_) {}
+})();
+
   </script>
 
 </body>
