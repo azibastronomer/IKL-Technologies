@@ -1112,33 +1112,33 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   try {
-    const res = await fetch("https://ikl-mp1987-stripe.abidfiaz72.workers.dev/version.json?t=" + Date.now(), {
+    const res = await fetch("https://api.github.com/repos/azibastronomer/IKL-MP1987/releases/latest?t=" + Date.now(), {
       cache: "no-store"
     });
     if (res.ok) {
-      const data = await res.json();
-      const ver = formatVer(data.version || data.latestVersion || data.tag);
-      const url = data.apkUrl || data.downloadUrl || data.url;
+      const rel = await res.json();
+      const ver = formatVer(rel.tag_name);
       if (badge && ver) badge.textContent = ver;
-      if (apkBtn && url) apkBtn.href = url;
+      const apkAsset = Array.isArray(rel.assets)
+        ? rel.assets.find((a) => typeof a.name === "string" && a.name.toLowerCase().endsWith(".apk"))
+        : null;
+      if (apkBtn && apkAsset && apkAsset.browser_download_url) {
+        apkBtn.href = apkAsset.browser_download_url;
+      }
       if (ver) return;
     }
   } catch (_) {}
 
   try {
-    const res = await fetch("https://api.github.com/repos/azibastronomer/IKL-MP1987/releases/latest?t=" + Date.now(), {
+    const res = await fetch("https://ikl-mp1987-stripe.abidfiaz72.workers.dev/version.json?t=" + Date.now(), {
       cache: "no-store"
     });
     if (!res.ok) return;
-    const rel = await res.json();
-    const ver = formatVer(rel.tag_name);
+    const data = await res.json();
+    const ver = formatVer(data.version || data.latestVersion || data.tag);
+    const url = data.apkUrl || data.downloadUrl || data.url;
     if (badge && ver) badge.textContent = ver;
-    const apkAsset = Array.isArray(rel.assets)
-      ? rel.assets.find((a) => typeof a.name === "string" && a.name.toLowerCase().endsWith(".apk"))
-      : null;
-    if (apkBtn && apkAsset && apkAsset.browser_download_url) {
-      apkBtn.href = apkAsset.browser_download_url;
-    }
+    if (apkBtn && url) apkBtn.href = url;
   } catch (_) {}
 })();
 
