@@ -742,22 +742,21 @@
         <!-- IKL-MP1987 -->
         <div class="hub-card" data-category="audio">
           <div>
-            <h3>IKL-MP1987 <span>v1.0.0</span></h3>
+            <h3>IKL-MP1987 <span id="mp1987VersionBadge">v1.0.9</span></h3>
             <p>
-              Custom cross-device audio player featuring a custom boot sequence, clean lock-screen/library flow, and Cloudflare sync.
+              Custom cross-device audio player with Android Native Vault storage, persistent cloud login, lock-screen controls, live in-app updates, and Cloudflare sync.
             </p>
             <div class="tags">
-              <span class="tag">CAPACITOR</span>
+              <span class="tag">NATIVE VAULT</span>
               <span class="tag">CLOUDFLARE</span>
               <span class="tag">AUDIO</span>
             </div>
           </div>
           <div class="card-actions">
-            <!-- Replace YOUR_USER/YOUR_REPO with your real GitHub Release asset URL -->
-            <a class="dl-btn" href="https://github.com/azibastronomer/IKL-MP1987/releases/download/IKL-MP1987/IKL-MP1987.apk" download>
+            <a class="dl-btn" id="mp1987ApkBtn" href="https://github.com/azibastronomer/IKL-MP1987/releases/latest/download/IKL-MP1987.apk" download>
               DOWNLOAD .APK
             </a>
-            <a class="dl-btn" href="https://github.com/azibastronomer/IKL-Technologies/releases/download/IKL-MP1987.exe/IKL-MP1987.exe" download>
+            <a class="dl-btn outline" href="https://github.com/azibastronomer/IKL-Technologies/releases/download/IKL-MP1987.exe/IKL-MP1987.exe" download>
               DOWNLOAD .EXE
             </a>
           </div>
@@ -1097,6 +1096,49 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 });
+
+/* ===================== */
+/* AUTO-SYNC IKL-MP1987 LATEST RELEASE */
+/* ===================== */
+(async () => {
+    const badge = document.getElementById("mp1987VersionBadge");
+    const apkBtn = document.getElementById("mp1987ApkBtn");
+    if (!badge || !apkBtn) return;
+
+    const workerUrl = "https://ikl-mp1987-stripe.abidfiaz72.workers.dev/version.json?t=" + Date.now();
+    const ghUrl = "https://api.github.com/repos/azibastronomer/IKL-MP1987/releases/latest?t=" + Date.now();
+
+    try {
+        let version = "";
+        let apkUrl = "";
+
+        try {
+            const res = await fetch(workerUrl, { cache: "no-store" });
+            if (res.ok) {
+                const data = await res.json();
+                version = String(data?.version || "").replace(/^v/i, "").trim();
+                apkUrl = String(data?.apkUrl || "").trim();
+            }
+        } catch (_) {}
+
+        if (!version) {
+            const ghRes = await fetch(ghUrl, { cache: "no-store" });
+            if (ghRes.ok) {
+                const rel = await ghRes.json();
+                version = String(rel?.tag_name || "").replace(/^v/i, "").trim();
+                const asset = Array.isArray(rel?.assets)
+                    ? rel.assets.find(a => String(a.name || "").toLowerCase().endsWith(".apk"))
+                    : null;
+                if (asset?.browser_download_url) apkUrl = asset.browser_download_url;
+            }
+        }
+
+        if (version) badge.textContent = "v" + version;
+        if (apkUrl) apkBtn.href = apkUrl;
+    } catch (_) {
+        // Keeps the fallback v1.0.9 badge and permanent /releases/latest/download URL
+    }
+})();
     
   </script>
 
